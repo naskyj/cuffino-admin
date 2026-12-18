@@ -33,6 +33,7 @@ export interface StaffCreateRequest {
 
 export interface NotificationSettings {
   orderTrackingEmailsEnabled: boolean;
+  staffOrderEmailsEnabled: boolean;
 }
 
 export interface Designer {
@@ -211,7 +212,11 @@ export const userApi = baseSlice.injectEndpoints({
       providesTags: [{ type: "User", id: "notification-settings" }],
     }),
 
-    updateNotificationSettings: builder.mutation<NotificationSettings, NotificationSettings>({
+    // Send only the switch being changed; the backend leaves omitted ones as they are
+    updateNotificationSettings: builder.mutation<
+      NotificationSettings,
+      Partial<NotificationSettings>
+    >({
       query: (data) => ({
         url: "/user/admin/notification-settings",
         method: "PUT",
