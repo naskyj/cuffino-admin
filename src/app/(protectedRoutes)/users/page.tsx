@@ -264,15 +264,15 @@ const UsersPage = () => {
     }
   };
 
-  const handleToggleOrderTrackingEmails = async () => {
+  const handleToggleNotificationSetting = async (
+    key: "orderTrackingEmailsEnabled" | "staffOrderEmailsEnabled"
+  ) => {
     if (!notificationSettings) {
       return;
     }
 
     try {
-      await updateNotificationSettings({
-        orderTrackingEmailsEnabled: !notificationSettings.orderTrackingEmailsEnabled,
-      }).unwrap();
+      await updateNotificationSettings({ [key]: !notificationSettings[key] }).unwrap();
       showToast.success("Notification setting updated");
     } catch {
       showToast.error("Failed to update notification setting");
@@ -477,14 +477,35 @@ const UsersPage = () => {
 
       {/* Quick Stats */}
       {canManageUsers ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-4 flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-gray-900">Important Order Tracking Emails</p>
-            <p className="text-xs text-gray-500">Controls shipment/payment progress emails to customers</p>
+        <div className="bg-white rounded-lg border border-gray-200 divide-y divide-gray-200">
+          <div className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-900">Important Order Tracking Emails</p>
+              <p className="text-xs text-gray-500">Controls shipment/payment progress emails to customers</p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleToggleNotificationSetting("orderTrackingEmailsEnabled")}
+            >
+              {notificationSettings?.orderTrackingEmailsEnabled ? "Disable" : "Enable"}
+            </Button>
           </div>
-          <Button variant="outline" size="sm" onClick={handleToggleOrderTrackingEmails}>
-            {notificationSettings?.orderTrackingEmailsEnabled ? "Disable" : "Enable"}
-          </Button>
+          <div className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-gray-900">New Order Emails to Staff</p>
+              <p className="text-xs text-gray-500">
+                Emails every active admin and manager when a customer&apos;s order is paid
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleToggleNotificationSetting("staffOrderEmailsEnabled")}
+            >
+              {notificationSettings?.staffOrderEmailsEnabled ? "Disable" : "Enable"}
+            </Button>
+          </div>
         </div>
       ) : null}
 
